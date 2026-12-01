@@ -13,7 +13,10 @@ on:
 jobs:
   code-coverage:
     if: ${{ github.repository == 'awslabs/amazon-kinesis-video-streams-producer-sdk-java' }}
-    runs-on: ubuntu-latest
+    # Pinned: PIC v1.3.1 does not build with GCC 15 on ubuntu-latest (26.04).
+    # Go back to ubuntu-latest once the PIC dependency includes
+    # awslabs/amazon-kinesis-video-streams-pic#306.
+    runs-on: ubuntu-24.04
     permissions:
       id-token: write
       contents: read
