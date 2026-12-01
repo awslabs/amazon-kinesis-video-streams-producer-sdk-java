@@ -64,7 +64,7 @@ jobs:
           # requireMlKem turns the ML-KEM tests' capability skips into failures: on this
           # JDK 27 job a JVM without usable ML-KEM is an SDK/JDK regression, and must not
           # pass here and then surface as service drift in the live probe below.
-          mvn -B test -Dtest='TlsKeyExchangeRefereeTest,TlsProtocolPolicyTest' -DfailIfNoTests=true \
+          mvn -B test -Dtest='TlsKeyExchangeRefereeTest,TlsProtocolPolicyTest,ControlPlaneClientTlsRefereeTest' -DfailIfNoTests=true \
             -Dkvs.tls.requireMlKem=true
 
       - name: Build the probe classpath
