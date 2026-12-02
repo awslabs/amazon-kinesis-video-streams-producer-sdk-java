@@ -54,8 +54,8 @@ import static org.junit.Assume.assumeTrue;
  *   control run (JDK 21 lane);
  * - ML-KEM capable (JDK 27+, JEP 527): everything runs, fallback included
  *   (JDK 27 lane).
- * With -Dkvs.tls.requireMlKem=true (nightly PQC drift check) the ML-KEM tests fail
- * instead of skipping on a JVM without usable ML-KEM.
+ * With -Dkvs.tls.requireMlKem=true the ML-KEM tests fail instead of skipping on a
+ * JVM without usable ML-KEM.
  */
 public class TlsKeyExchangeRefereeTest {
 
