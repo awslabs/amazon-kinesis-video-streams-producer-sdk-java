@@ -36,9 +36,9 @@ public final class TlsNamedGroupSupport {
     /**
      * System property that turns "this JVM cannot do ML-KEM" from a test skip into a
      * test failure. Set it where ML-KEM is a requirement rather than a capability to
-     * probe, so a JVM whose ML-KEM support is missing or disabled (e.g. via
-     * jdk.tls.disabledAlgorithms) fails the referee tests instead of passing them
-     * with skips.
+     * probe (the CI unit-test lanes on JDK 27 and later), so a JVM whose ML-KEM
+     * support is missing or disabled (e.g. via jdk.tls.disabledAlgorithms) fails the
+     * referee tests instead of passing them with skips.
      */
     public static final String REQUIRE_ML_KEM_PROPERTY = "kvs.tls.requireMlKem";
 
