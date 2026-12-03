@@ -7,6 +7,8 @@ import org.apache.http.conn.util.PublicSuffixMatcherLoader;
 
 import javax.net.ssl.SSLEngine;
 import javax.net.ssl.SSLException;
+import javax.net.ssl.SSLSession;
+import javax.net.ssl.SSLSocket;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.TrustManagerFactory;
 import javax.net.ssl.X509ExtendedTrustManager;
@@ -96,6 +98,9 @@ public class HostnameVerifyingX509ExtendedTrustManager extends X509ExtendedTrust
             final Socket socket) throws CertificateException {
         x509ExtendedTrustManager.checkServerTrusted(chain, authType, socket);
         performHostVerification(socket.getInetAddress(), chain[0]);
+        if (socket instanceof SSLSocket) {
+            logHandshake(socket.getInetAddress(), ((SSLSocket) socket).getHandshakeSession());
+        }
     }
 
     @Override
@@ -123,6 +128,21 @@ public class HostnameVerifyingX509ExtendedTrustManager extends X509ExtendedTrust
             performHostVerification(InetAddress.getByName(engine.getPeerHost()), chain[0]);
         } catch (UnknownHostException e) {
             throw new CertificateException("Failed to verify host", e);
+        }
+        logHandshake(engine.getPeerHost(), engine.getHandshakeSession());
+    }
+
+    /**
+     * Logs the negotiated TLS protocol version and cipher suite at debug level. All three of the
+     * SDK's TLS paths (SocketFactory, the sync and the async Apache client) verify the server
+     * through this trust manager, so this one line covers every full handshake (a resumed TLS 1.3
+     * session sends no certificate and is not logged). The version depends on
+     * the JDK, the JSSE provider and the service endpoint, and Java has no public API for the
+     * negotiated key exchange group, so the version and cipher suite are what can be logged.
+     */
+    private void logHandshake(final Object peer, final SSLSession session) {
+        if (session != null && log.isDebugEnabled()) {
+            log.debug("TLS handshake with {}: protocol={}, cipherSuite={}", peer, session.getProtocol(), session.getCipherSuite());
         }
     }
 

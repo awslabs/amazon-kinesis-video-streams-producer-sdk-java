@@ -245,10 +245,11 @@ public class TlsKeyExchangeRefereeTest {
     }
 
     // ------------------------------------------------------------------
-    // Drivers for the SDK's real connection paths
+    // Drivers for the three SDK TLS paths. Package-private so TlsProtocolPolicyTest
+    // exercises the same code with the same timeouts; one copy per path.
     // ------------------------------------------------------------------
 
-    private void handshakeSdkSocketFactory(final TlsRefereeServer referee) throws Exception {
+    static void handshakeSdkSocketFactory(final TlsRefereeServer referee) throws Exception {
         final Socket socket = new SocketFactory().createSocket(new URI(referee.getUrl()));
         try {
             ((SSLSocket) socket).startHandshake();
@@ -260,7 +261,7 @@ public class TlsKeyExchangeRefereeTest {
         }
     }
 
-    private void executeSdkHttpClientRequest(final TlsRefereeServer referee) throws Exception {
+    static void executeSdkHttpClientRequest(final TlsRefereeServer referee) throws Exception {
         final KinesisVideoApacheHttpClient client = KinesisVideoApacheHttpClient.builder()
                 .withUri(new URI(referee.getUrl()))
                 .withMethod(HttpMethodName.POST)
@@ -279,7 +280,7 @@ public class TlsKeyExchangeRefereeTest {
         }
     }
 
-    private void executeSdkHttpAsyncClientRequest(final TlsRefereeServer referee) throws Exception {
+    static void executeSdkHttpAsyncClientRequest(final TlsRefereeServer referee) throws Exception {
         final CountDownLatch responseReceived = new CountDownLatch(1);
         final AtomicReference<HttpResponse> response = new AtomicReference<HttpResponse>();
         final AtomicReference<Exception> failure = new AtomicReference<Exception>();
