@@ -487,20 +487,20 @@ jobs:
 
       - name: Commit and push if changed and is latest commit
         if: steps.check-commit.outputs.has_request == 'true'
+        env:
+          ORIGINAL_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BRANCH_NAME: ${{ github.event.pull_request.head.ref }}
         run: |
           git config --local user.email "github-actions@github.com"
           git config --local user.name "github-actions"
-
-          ORIGINAL_PR_HEAD="${{ github.event.pull_request.head.sha }}"
-          BRANCH_NAME="${{ github.event.pull_request.head.ref }}"
 
           echo "Original PR head SHA: $ORIGINAL_PR_HEAD"
           echo "Current HEAD: $(git rev-parse HEAD)"
 
           # Check if remote branch has moved beyond the original PR head
           echo "Fetching latest from origin/$BRANCH_NAME..."
-          git fetch origin $BRANCH_NAME
-          REMOTE_HEAD=$(git rev-parse origin/$BRANCH_NAME)
+          git fetch origin "$BRANCH_NAME"
+          REMOTE_HEAD=$(git rev-parse "origin/$BRANCH_NAME")
           echo "Remote HEAD: $REMOTE_HEAD"
 
           if [ "$ORIGINAL_PR_HEAD" != "$REMOTE_HEAD" ]; then
@@ -520,4 +520,4 @@ jobs:
           echo "Committed. New HEAD: $(git rev-parse HEAD)"
 
           echo "No conflicts detected, pushing..."
-          git push origin HEAD:$BRANCH_NAME --force-with-lease=$BRANCH_NAME:$ORIGINAL_PR_HEAD
+          git push origin "HEAD:$BRANCH_NAME" --force-with-lease="$BRANCH_NAME:$ORIGINAL_PR_HEAD"
