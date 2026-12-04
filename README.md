@@ -293,7 +293,7 @@ The SDK negotiates the highest TLS protocol version supported by both your JVM a
 
 To keep the SDK on TLS 1.2, start the JVM with `-Djdk.tls.client.protocols=TLSv1.2`. The property is JVM-wide.
 
-On **JDK 27 or later**, TLS 1.3 connections automatically offer hybrid post-quantum key exchange (`X25519MLKEM768`, ML-KEM per NIST FIPS 203, via [JEP 527](https://openjdk.org/jeps/527)) alongside classical key exchange. No SDK or application configuration is required: post-quantum key exchange is used when the service endpoint also supports it, with transparent fallback to classical key exchange otherwise. On earlier JDKs, connections use classical key exchange.
+On **JDK 27 or later**, TLS 1.3 connections automatically offer hybrid post-quantum key exchange (`X25519MLKEM768`, ML-KEM per NIST FIPS 203, via [JEP 527](https://openjdk.org/jeps/527)) alongside classical key exchange. No SDK or application configuration is required: post-quantum key exchange is used when the service endpoint also supports it, with transparent fallback to classical key exchange otherwise. On earlier JDKs, the JDK's own TLS implementation uses classical key exchange.
 
 Notes:
 
