@@ -33,7 +33,7 @@ The Amazon Kinesis Video Streams Producer SDK Java makes it easy to build an on-
 
 ### Prerequisites
 
-* Java 11, 17, or 21
+* Java 11, 17, 21, or 27
 * maven
 * JNI libraries
 
@@ -286,6 +286,20 @@ If you receive an error like this when trying to use the JNI:
 > `Apple could not verify "libKinesisVideoProducerJNI.dylib" is free of malware that may harm your Mac or compromise your privacy.`
 
 The above error should not appear if you cloned the repository using `git clone`. Download the artifacts using `git clone`.
+
+## TLS and post-quantum cryptography
+
+The SDK negotiates the highest TLS protocol version supported by both your JVM and the service endpoint. The lowest version the SDK accepts comes from your JVM's `jdk.tls.disabledAlgorithms` security property, not from the SDK. Current JDK 17 and later releases disable TLS 1.0 and TLS 1.1 by default. Some JDK 11 builds, including Amazon Corretto 11, still allow them. To enforce TLS 1.2 as the minimum on such a JVM, add `TLSv1, TLSv1.1` to `jdk.tls.disabledAlgorithms`.
+
+To keep the SDK on TLS 1.2, start the JVM with `-Djdk.tls.client.protocols=TLSv1.2`. The property is JVM-wide.
+
+On **JDK 27 or later**, TLS 1.3 connections automatically offer hybrid post-quantum key exchange (`X25519MLKEM768`, ML-KEM per NIST FIPS 203, via [JEP 527](https://openjdk.org/jeps/527)) alongside classical key exchange. No SDK or application configuration is required: post-quantum key exchange is used when the service endpoint also supports it, with transparent fallback to classical key exchange otherwise. On earlier JDKs, the JDK's own TLS implementation uses classical key exchange.
+
+Notes:
+
+* TLS in Java is provided by the JDK (JSSE), not by the SDK. If your application installs another JSSE provider ahead of the JDK's, such as Bouncy Castle JSSE, that provider negotiates TLS for the SDK, and its own defaults apply. Otherwise, the JDK version of the runtime determines the available TLS features, including post-quantum key exchange. Installing a JCA crypto provider such as Amazon Corretto Crypto Provider (ACCP) does not change TLS key exchange negotiation.
+* The offered key exchange groups can be inspected or overridden with the standard JDK system property `jdk.tls.namedGroups`.
+* Compliance obligations (e.g. FIPS 140-3, post-quantum readiness) that apply to your deployment are your responsibility under the AWS shared responsibility model; the JDK/JVM selection is part of your runtime environment.
 
 ## Development
 
