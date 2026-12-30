@@ -118,7 +118,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           java-version: ${{ matrix.java }}
-          distribution: 'adopt'
+          distribution: 'corretto'
           cache: maven
 
       - name: Download JNI Library
@@ -138,8 +138,12 @@ jobs:
 
       - name: Run tests
         run: |
-          mvn clean test -DargLine="-Daws.accessKeyId=${AWS_ACCESS_KEY_ID} -Daws.secretKey=${AWS_SECRET_ACCESS_KEY} -Daws.sessionToken=${AWS_SESSION_TOKEN} -Djava.library.path=${JNI_FOLDER} -Dlog4j.configurationFile=.github/log4j2.xml"
+          mvn clean test -DargLine="-Daws.accessKeyId=${AWS_ACCESS_KEY_ID} -Daws.secretKey=${AWS_SECRET_ACCESS_KEY} -Daws.sessionToken=${AWS_SESSION_TOKEN} -Djava.library.path=${JNI_FOLDER} -Dlog4j.configurationFile=.github/log4j2.xml ${REQUIRE_ML_KEM}"
         shell: bash
+        env:
+          # JDK 27+ ships ML-KEM (JEP 527), so on those lanes a skipped ML-KEM
+          # referee test means the runner's JDK lost it: fail instead of skipping.
+          REQUIRE_ML_KEM: ${{ matrix.java >= 27 && '-Dkvs.tls.requireMlKem=true' || '' }}
 
   run-samples:
     needs:
@@ -167,7 +171,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           java-version: ${{ matrix.java }}
-          distribution: 'adopt'
+          distribution: 'corretto'
           cache: maven
 
       - name: Set up Python 3.12
@@ -383,7 +387,14 @@ jobs:
         if: ${{ runner.os == 'macOS' || runner.os == 'linux' }}
         working-directory: ${{ env.KVS_DEBUG_DUMP_DATA_FILE_DIR }}
         run: |
-          if [ "${{ runner.os }}" == "macOS" ]; then
+          # Homebrew no longer builds bottles for macOS on Intel. On the Intel
+          # runner, `brew install mkvtoolnix` builds from source and fails.
+          # There, this step only checks the number of MKV files. The other
+          # runners also parse each file with mkvinfo.
+          run_mkvinfo=true
+          if [ "${{ runner.os }}" == "macOS" ] && [ "${{ runner.arch }}" == "X64" ]; then
+            run_mkvinfo=false
+          elif [ "${{ runner.os }}" == "macOS" ]; then
             brew install mkvtoolnix
           else
             sudo apt-get update
@@ -397,6 +408,11 @@ jobs:
           if [ "${#mkvfiles[@]}" -ne "${{ matrix.sample.expected_mkv_files }}" ]; then
             echo "Wrong number of MKV files in $KVS_DEBUG_DUMP_DATA_FILE_DIR! Expected: ${{ matrix.sample.expected_mkv_files }}, actual: ${#mkvfiles[@]}"
             exit 1
+          fi
+
+          if [ "$run_mkvinfo" != "true" ]; then
+            echo "Found the expected number of MKV files (${#mkvfiles[@]}). Skipping mkvinfo on macOS Intel."
+            exit 0
           fi
 
           for file in "${mkvfiles[@]}"; do
